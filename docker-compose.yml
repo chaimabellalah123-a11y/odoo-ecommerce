@@ -1,0 +1,60 @@
+# Environnement commun du groupe G1 : Odoo 19 + PostgreSQL 16 + n8n
+# Lancement : docker compose up -d
+services:
+  db:
+    image: postgres:16
+    container_name: g1_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:19.0
+    container_name: g1_odoo
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./custom_addons:/mnt/extra-addons
+      - ./config/odoo.conf:/etc/odoo/odoo.conf
+      - odoo-data:/var/lib/odoo
+
+  n8n:
+    image: n8nio/n8n
+    container_name: g1_n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Africa/Tunis
+      TZ: Africa/Tunis
+      N8N_SECURE_COOKIE: "false"
+      WEBHOOK_URL: http://localhost:5678/
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflows:/workflows
+
+  # Optionnel : faux serveur d'email pour tester les relances (interface : http://localhost:8025)
+  # Démarrage : docker compose --profile mail up -d
+  mailpit:
+    image: axllent/mailpit
+    container_name: g1_mailpit
+    profiles: ["mail"]
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  db-data:
+  odoo-data:
+  n8n-data:
