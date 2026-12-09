@@ -91,7 +91,8 @@ Dans n8n, Odoo est joignable à l'adresse `http://odoo:8069`. Les clés API ne d
 
 ## Organisation Git
 
-- `main` : version stable, protégée.
-- `dev` : branche d'intégration.
-- `feature/<nom>` : une branche par fonctionnalité, fusionnée dans `dev` par Pull Request validée par le chef d'équipe.
+- `main` : version stable, protégée (Pull Request obligatoire, 1 validation).
+- `feature/<nom>` : une branche par fonctionnalité, créée à partir de `main`.
+- Avant de créer une branche : Fetch origin puis Pull origin sur `main`.
+- Les Pull Requests visent `main` et sont validées par le chef d'équipe.
 - Messages de commit préfixés : `feat:`, `fix:`, `docs:`, `refactor:`.
