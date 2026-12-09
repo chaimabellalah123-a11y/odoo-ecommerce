@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="level_bronze" model="loyalty_reviews.level">
+            <field name="name">Bronze</field>
+            <field name="threshold">0</field>
+            <field name="benefit">Niveau de départ : 1 point pour 10 TND dépensés.</field>
+        </record>
+
+        <record id="level_silver" model="loyalty_reviews.level">
+            <field name="name">Argent</field>
+            <field name="threshold">500</field>
+            <field name="benefit">Remise de 5 % sur les commandes.</field>
+        </record>
+
+        <record id="level_gold" model="loyalty_reviews.level">
+            <field name="name">Or</field>
+            <field name="threshold">1500</field>
+            <field name="benefit">Remise de 10 % et livraison offerte.</field>
+        </record>
+    </data>
+</odoo>
