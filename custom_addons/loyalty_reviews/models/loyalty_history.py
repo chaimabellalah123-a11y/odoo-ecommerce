@@ -22,3 +22,7 @@ class LoyaltyHistory(models.Model):
         help="Positif : points gagnés. Négatif : points utilisés ou expirés.",
     )
     reason = fields.Char(string='Motif')
+    expired = fields.Boolean(
+        string='Expiré', default=False,
+        help="Coché quand les points de cette ligne ont déjà expiré.",
+    )
