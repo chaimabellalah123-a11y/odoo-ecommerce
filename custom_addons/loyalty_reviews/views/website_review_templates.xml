@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <template id="product_reviews_section" inherit_id="website_sale.product"
+            name="Avis clients">
+    <xpath expr="//div[@id='oe_structure_website_sale_product_2']" position="after">
+
+      <t t-set="published_reviews"
+         t-value="product.sudo().review_ids.filtered(lambda r: r.state == 'published')"/>
+
+      <section id="product_reviews" class="container my-5 o_product_reviews">
+        <h3 class="mb-3">
+          Avis clients
+          <small t-if="product.sudo().review_count" class="text-muted fs-6">
+            (<t t-out="product.sudo().review_avg"/>/5 ·
+            <t t-out="product.sudo().review_count"/> avis)
+          </small>
+        </h3>
+
+        <!-- Messages après envoi -->
+        <div t-if="request.params.get('review') == 'ok'"
+             class="alert alert-success">
+          Merci ! Votre avis sera visible après modération.
+        </div>
+        <div t-if="request.params.get('review') == 'error'"
+             class="alert alert-warning">
+          Impossible d'enregistrer votre avis : vous devez avoir acheté ce produit
+          et vous ne pouvez l'évaluer qu'une seule fois.
+        </div>
+
+        <!-- Liste des avis publiés -->
+        <p t-if="not published_reviews" class="text-muted">
+          Aucun avis pour le moment.
+        </p>
+        <div t-foreach="published_reviews" t-as="rev"
+             class="border rounded p-3 mb-2">
+          <strong t-out="rev.partner_id.name"/>
+          <span class="text-warning ms-2">
+            <t t-out="'★' * int(rev.rating)"/><t t-out="'☆' * (5 - int(rev.rating))"/>
+          </span>
+          <p class="mb-0 mt-1" t-out="rev.comment"/>
+        </div>
+
+        <!-- Formulaire -->
+        <t t-if="not request.env.user._is_public()">
+          <form action="/shop/review/submit" method="post" class="mt-4">
+            <input type="hidden" name="csrf_token"
+                   t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="product_id" t-att-value="product.id"/>
+            <h5>Donner votre avis</h5>
+            <select name="rating" class="form-select w-auto mb-2" required="required">
+              <option value="5">5 ★★★★★</option>
+              <option value="4">4 ★★★★</option>
+              <option value="3">3 ★★★</option>
+              <option value="2">2 ★★</option>
+              <option value="1">1 ★</option>
+            </select>
+            <textarea name="comment" rows="3" class="form-control mb-2"
+                      placeholder="Votre commentaire..."/>
+            <button type="submit" class="btn btn-primary">Envoyer mon avis</button>
+          </form>
+        </t>
+        <p t-else="" class="mt-3">
+          <a href="/web/login">Connectez-vous</a> pour laisser un avis.
+        </p>
+      </section>
+
+    </xpath>
+  </template>
+
+</odoo>
