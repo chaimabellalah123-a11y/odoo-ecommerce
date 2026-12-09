@@ -12,9 +12,9 @@ Module personnalisé 1 du projet E-Commerce Intelligent (G1) :
     'category': 'Website/Website',
     'license': 'LGPL-3',
     'depends': ['website_sale', 'sale', 'stock'],
-    'data': [
+        'data': [
         'security/ir.model.access.csv',
-        'security/review_access.csv',
+        'security/review_access.xml',
         'views/views.xml',
         'views/templates.xml',
         'views/review_views.xml',
