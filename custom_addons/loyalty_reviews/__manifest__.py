@@ -17,6 +17,7 @@ Module personnalisé 1 du projet E-Commerce Intelligent (G1) :
         'data/loyalty_level_data.xml',
         'data/loyalty_cron.xml',
         'views/loyalty_views.xml',
+        'views/loyalty_templates.xml',
         'views/views.xml',
         'views/templates.xml',
     ],

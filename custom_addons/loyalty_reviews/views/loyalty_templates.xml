@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_points" name="Mes points de fidélité">
+        <t t-call="portal.portal_layout">
+            <t t-set="additional_title">Mes points</t>
+            <div class="o_portal_my_points">
+                <h3 class="mb-3">Mes points de fidélité</h3>
+
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-muted">Points</div>
+                                <div class="display-6" t-out="partner.loyalty_points"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-muted">Niveau</div>
+                                <div class="display-6">
+                                    <t t-if="partner.loyalty_level_id" t-out="partner.loyalty_level_id.name"/>
+                                    <t t-else="">-</t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-muted">Montant cumulé</div>
+                                <div class="display-6" t-out="'%.2f' % partner.loyalty_total_amount"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <t t-if="next_level">
+                        <p>
+                            Prochain niveau : <strong t-out="next_level.name"/>
+                            (à partir de <span t-out="'%.0f' % next_level.threshold"/>)
+                        </p>
+                       <div class="progress">
+                            <div class="progress-bar" role="progressbar"
+                                 t-att-style="'width: ' + str(progress) + '%'"
+                                 t-out="str(progress) + '%'"/>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <p class="text-success">Vous avez atteint le niveau maximum.</p>
+                    </t>
+                </div>
+
+                <h5>Historique</h5>
+                <t t-if="history">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Commande</th>
+                                <th class="text-end">Points</th>
+                                <th>Motif</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="history" t-as="line">
+                                <td><span t-field="line.date"/></td>
+                                <td><span t-out="line.order_id.name"/></td>
+                                <td class="text-end" t-out="line.points"/>
+                                <td><span t-out="line.reason"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-else="">
+                    <p class="text-muted">Aucun mouvement de points pour le moment.</p>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>
