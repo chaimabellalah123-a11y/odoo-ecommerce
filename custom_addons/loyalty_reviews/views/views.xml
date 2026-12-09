@@ -1,0 +1,60 @@
+<odoo>
+  <data>
+    <!-- explicit list view definition -->
+<!--
+    <record model="ir.ui.view" id="loyalty_reviews.list">
+      <field name="name">loyalty_reviews list</field>
+      <field name="model">loyalty_reviews.loyalty_reviews</field>
+      <field name="arch" type="xml">
+        <list>
+          <field name="name"/>
+          <field name="value"/>
+          <field name="value2"/>
+        </list>
+      </field>
+    </record>
+-->
+
+    <!-- actions opening views on models -->
+<!--
+    <record model="ir.actions.act_window" id="loyalty_reviews.action_window">
+      <field name="name">loyalty_reviews window</field>
+      <field name="res_model">loyalty_reviews.loyalty_reviews</field>
+      <field name="view_mode">list,form</field>
+    </record>
+-->
+
+    <!-- server action to the one above -->
+<!--
+    <record model="ir.actions.server" id="loyalty_reviews.action_server">
+      <field name="name">loyalty_reviews server</field>
+      <field name="model_id" ref="model_loyalty_reviews_loyalty_reviews"/>
+      <field name="state">code</field>
+      <field name="code">
+        action = {
+          "type": "ir.actions.act_window",
+          "view_mode": "list,form",
+          "res_model": model._name,
+        }
+      </field>
+    </record>
+-->
+
+    <!-- Top menu item -->
+<!--
+    <menuitem name="loyalty_reviews" id="loyalty_reviews.menu_root"/>
+-->
+    <!-- menu categories -->
+<!--
+    <menuitem name="Menu 1" id="loyalty_reviews.menu_1" parent="loyalty_reviews.menu_root"/>
+    <menuitem name="Menu 2" id="loyalty_reviews.menu_2" parent="loyalty_reviews.menu_root"/>
+-->
+    <!-- actions -->
+<!--
+    <menuitem name="List" id="loyalty_reviews.menu_1_list" parent="loyalty_reviews.menu_1"
+              action="loyalty_reviews.action_window"/>
+    <menuitem name="Server to list" id="loyalty_reviews" parent="loyalty_reviews.menu_2"
+              action="loyalty_reviews.action_server"/>
+-->
+  </data>
+</odoo>
