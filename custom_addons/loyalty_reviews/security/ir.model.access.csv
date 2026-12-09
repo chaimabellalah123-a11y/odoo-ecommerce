@@ -1,1 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_loyalty_level_user,loyalty_reviews.level user,model_loyalty_reviews_level,base.group_user,1,0,0,0
+access_loyalty_level_admin,loyalty_reviews.level admin,model_loyalty_reviews_level,base.group_system,1,1,1,1
+access_loyalty_history_user,loyalty_reviews.history user,model_loyalty_reviews_history,base.group_user,1,0,0,0
+access_loyalty_history_admin,loyalty_reviews.history admin,model_loyalty_reviews_history,base.group_system,1,1,1,1
