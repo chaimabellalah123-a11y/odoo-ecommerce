@@ -51,4 +51,4 @@ class ProductTemplate(models.Model):
                     ('order_id', 'in', orders.ids),
                     ('product_id.product_tmpl_id', 'not in', bought.ids),
                 ])
-                counts = Counter(others.product_id.product_tm)
+                counts = Counter(others.product_id.product_tmpl_id.ids)
