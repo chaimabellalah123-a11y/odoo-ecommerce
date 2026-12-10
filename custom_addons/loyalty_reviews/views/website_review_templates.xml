@@ -94,4 +94,9 @@
       <t t-call="loyalty_reviews.reco_block"/>
     </xpath>
   </template>
+      <template id="home_reco" inherit_id="website.homepage" name="Pour vous (accueil)">
+    <xpath expr="//div[@id='wrap']" position="inside">
+      <t t-call="loyalty_reviews.reco_block"/>
+    </xpath>
+  </template>
 </odoo>
