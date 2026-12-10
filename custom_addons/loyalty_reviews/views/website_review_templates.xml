@@ -67,5 +67,31 @@
 
     </xpath>
   </template>
+  <template id="reco_block" name="Bloc Pour vous">
+    <t t-set="recos"
+       t-value="request.env['product.template'].get_recommendations(
+                None if request.env.user._is_public()
+                else request.env.user.partner_id)"/>
+    <section t-if="recos" class="container my-5 o_reco_block">
+      <h3 class="mb-3">Pour vous</h3>
+      <div class="row">
+        <div t-foreach="recos" t-as="p" class="col-6 col-md-3 mb-3">
+          <a t-att-href="p.website_url" class="text-decoration-none text-reset">
+            <img t-att-src="'/web/image/product.template/%s/image_256' % p.id"
+                 class="img-fluid mb-2" t-att-alt="p.name"/>
+            <div t-out="p.name"/>
+            <small class="text-muted">
+              <t t-out="p.list_price"/> <t t-out="p.currency_id.symbol"/>
+            </small>
+          </a>
+        </div>
+      </div>
+    </section>
+  </template>
 
+  <template id="product_reco" inherit_id="website_sale.product" name="Pour vous (fiche produit)">
+    <xpath expr="//section[@id='product_reviews']" position="after">
+      <t t-call="loyalty_reviews.reco_block"/>
+    </xpath>
+  </template>
 </odoo>

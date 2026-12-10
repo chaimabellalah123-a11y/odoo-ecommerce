@@ -1,3 +1,5 @@
+from collections import Counter
+
 from odoo import api, fields, models
 
 
@@ -21,3 +23,32 @@ class ProductTemplate(models.Model):
             product.review_avg = (
                 sum(int(r.rating) for r in published) / len(published)
                 if published else 0.0)
+
+    @api.model
+    def get_recommendations(self, partner=None, limit=4):
+        """Produits conseillés : souvent achetés avec l'historique du client,
+        puis même catégorie, puis les mieux notés."""
+        Line = self.env['sale.order.line'].sudo()
+        Template = self.env['product.template'].sudo()
+        base = [('is_published', '=', True), ('sale_ok', '=', True)]
+        bought = Template.browse()
+        recos = Template.browse()
+
+        if partner:
+            lines = Line.search([
+                ('order_id.partner_id', 'child_of',
+                 partner.commercial_partner_id.id),
+                ('order_id.state', '=', 'sale'),
+            ])
+            bought = lines.product_id.product_tmpl_id
+
+            if bought:
+                orders = Line.search([
+                    ('product_id.product_tmpl_id', 'in', bought.ids),
+                    ('order_id.state', '=', 'sale'),
+                ]).order_id
+                others = Line.search([
+                    ('order_id', 'in', orders.ids),
+                    ('product_id.product_tmpl_id', 'not in', bought.ids),
+                ])
+                counts = Counter(others.product_id.product_tm)
