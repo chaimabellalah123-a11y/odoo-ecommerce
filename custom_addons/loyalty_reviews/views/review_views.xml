@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <record id="view_product_review_list" model="ir.ui.view">
+    <field name="name">product.review.list</field>
+    <field name="model">product.review</field>
+    <field name="arch" type="xml">
+      <list decoration-success="state == 'published'"
+            decoration-danger="state == 'refused'">
+        <field name="date"/>
+        <field name="product_tmpl_id"/>
+        <field name="partner_id"/>
+        <field name="rating"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_product_review_form" model="ir.ui.view">
+    <field name="name">product.review.form</field>
+    <field name="model">product.review</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_publish" string="Publier" type="object"
+                  class="btn-primary" invisible="state != 'pending'"/>
+          <button name="action_refuse" string="Refuser" type="object"
+                  invisible="state != 'pending'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="product_tmpl_id"/>
+            <field name="partner_id"/>
+            <field name="rating"/>
+            <field name="comment"/>
+          </group>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_product_review_search" model="ir.ui.view">
+    <field name="name">product.review.search</field>
+    <field name="model">product.review</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="product_tmpl_id"/>
+        <field name="partner_id"/>
+        <filter name="pending" string="En attente" domain="[('state','=','pending')]"/>
+        <filter name="published" string="Publiés" domain="[('state','=','published')]"/>
+        <filter name="refused" string="Refusés" domain="[('state','=','refused')]"/>
+        <group>
+          <filter name="by_product" string="Produit" context="{'group_by': 'product_tmpl_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_product_review" model="ir.actions.act_window">
+    <field name="name">Avis produits</field>
+    <field name="res_model">product.review</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'search_default_pending': 1}</field>
+  </record>
+
+  <menuitem id="menu_product_review" name="Avis produits"
+            parent="sale.sale_menu_root" action="action_product_review"
+            groups="sales_team.group_sale_manager" sequence="50"/>
+
+</odoo>
