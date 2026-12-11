@@ -52,3 +52,19 @@ class ProductTemplate(models.Model):
                     ('product_id.product_tmpl_id', 'not in', bought.ids),
                 ])
                 counts = Counter(others.product_id.product_tmpl_id.ids)
+                top_ids = [pid for pid, _n in counts.most_common(limit)]
+                recos |= Template.search(base + [('id', 'in', top_ids)])
+
+                categs = bought.public_categ_ids
+                if len(recos) < limit and categs:
+                    recos |= Template.search(
+                        base + [('public_categ_ids', 'in', categs.ids),
+                                ('id', 'not in', (bought | recos).ids)],
+                        limit=limit - len(recos))
+
+        if len(recos) < limit:
+            recos |= Template.search(
+                base + [('id', 'not in', (bought | recos).ids)],
+                order='review_avg desc, id desc',
+                limit=limit - len(recos))
+        return recos[:limit]
