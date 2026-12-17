@@ -1,5 +1,5 @@
-
 from odoo import fields, models
+
 
 class ReturnRequestLine(models.Model):
     _name = 'return.request.line'
@@ -30,3 +30,8 @@ class ReturnRequestLine(models.Model):
         ('wrong_product', 'Wrong Product'),
         ('other', 'Other'),
     ], string='Reason', required=True)
+
+    stock_action = fields.Selection([
+        ('restock', 'Put back in stock'),
+        ('scrap', 'Scrap'),
+    ], string='Stock Action', required=True, default='restock')
