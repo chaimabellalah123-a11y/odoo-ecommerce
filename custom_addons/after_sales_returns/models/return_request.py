@@ -290,6 +290,63 @@ class ReturnRequest(models.Model):
                 )
 
     # ---------------------------------------------------------
+    # STOCK INTEGRATION
+    # ---------------------------------------------------------
+
+    def _create_return_picking(self):
+        """Create the return transfer from the original delivery."""
+        self.ensure_one()
+
+        wizard = self.env['stock.return.picking'].with_context(
+            active_id=self.delivery_id.id,
+            active_ids=self.delivery_id.ids,
+            active_model='stock.picking',
+        ).create({'picking_id': self.delivery_id.id})
+
+        # Total quantity to return, per product
+        remaining = {}
+        for line in self.line_ids:
+            remaining[line.product_id.id] = (
+                remaining.get(line.product_id.id, 0.0) + line.quantity
+            )
+
+        # In Odoo 19 the wizard lines start at 0: fill them ourselves
+        for return_line in wizard.product_return_moves:
+            wanted = remaining.get(return_line.product_id.id, 0.0)
+            qty = min(wanted, return_line.move_quantity)
+            return_line.quantity = qty
+            if qty:
+                remaining[return_line.product_id.id] -= qty
+
+        action = wizard.action_create_returns()
+        self.return_picking_id = action['res_id']
+        self.message_post(
+            body=_('Return transfer %s created.')
+            % self.return_picking_id.display_name
+        )
+
+    def _scrap_damaged_products(self):
+        """Scrap the lines marked 'Scrap' once the products are received."""
+        self.ensure_one()
+
+        for line in self.line_ids.filtered(
+            lambda l: l.stock_action == 'scrap'
+        ):
+            scrap = self.env['stock.scrap'].create({
+                'product_id': line.product_id.id,
+                'scrap_qty': line.quantity,
+                'picking_id': self.return_picking_id.id,
+                'origin': self.name,
+            })
+            scrap.action_validate()
+
+            if scrap.state != 'done':
+                raise UserError(
+                    _('The scrap of %s could not be completed.')
+                    % line.product_id.display_name
+                )
+
+    # ---------------------------------------------------------
     # ACCEPT / REFUSE
     # ---------------------------------------------------------
 
@@ -303,6 +360,8 @@ class ReturnRequest(models.Model):
                 )
 
             record._check_return_validity()
+
+            record._create_return_picking()
 
             record.state = 'accepted'
 
@@ -345,6 +404,8 @@ class ReturnRequest(models.Model):
                         'marking the products as received.'
                     )
                 )
+
+            record._scrap_damaged_products()
 
             record.state = 'received'
 
