@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="view_return_request_list" model="ir.ui.view">
+        <field name="name">return.request.list</field>
+        <field name="model">return.request</field>
+        <field name="arch" type="xml">
+            <list string="Return Requests">
+                <field name="name" />
+                <field name="sale_order_id" />
+                <field name="partner_id" />
+                <field name="request_date" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_return_request_form" model="ir.ui.view">
+        <field name="name">return.request.form</field>
+        <field name="model">return.request</field>
+        <field name="arch" type="xml">
+            <form string="Return Request">
+
+                <header>
+                    <button name="action_accept"
+                        type="object"
+                        string="Accept"
+                        invisible="state != 'requested'" />
+
+                    <button name="action_refuse"
+                        type="object"
+                        string="Refuse"
+                        invisible="state != 'requested'" />
+
+                    <button name="action_receive"
+                        type="object"
+                        string="Receive Products"
+                        invisible="state != 'accepted'" />
+
+                    <button name="action_refund"
+                        type="object"
+                        string="Create Credit Note"
+                        invisible="state != 'received'" />
+
+                    <button name="action_exchange"
+                        type="object"
+                        string="Exchange"
+                        invisible="state != 'received'" />
+
+                    <button name="action_close"
+                        type="object"
+                        string="Close"
+                        invisible="state not in ('refunded', 'exchanged', 'refused')" />
+
+                    <field name="state" widget="statusbar" />
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="sale_order_id" readonly="state != 'requested'" />
+                            <field name="partner_id" readonly="1" />
+                            <field name="delivery_id" readonly="state != 'requested'" />
+                        </group>
+
+                        <group>
+                            <field name="request_date" />
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Returned Products">
+                            <field name="line_ids" readonly="state != 'requested'">
+                                <list editable="bottom">
+                                    <field name="product_id" />
+                                    <field name="quantity" />
+                                    <field name="reason" />
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Stock and Accounting">
+                            <group>
+                                <field name="return_picking_id" />
+                                <field name="credit_note_id" />
+                            </group>
+                        </page>
+
+                        <page string="Internal Notes">
+                            <field name="notes" />
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter />
+
+            </form>
+        </field>
+    </record>
+
+
+    <!-- WINDOW ACTION -->
+    <record id="action_return_requests" model="ir.actions.act_window">
+        <field name="name">Return Requests</field>
+        <field name="res_model">return.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_after_sales_returns"
+        name="After Sales Returns"
+        parent="sale.sale_menu_root"
+        sequence="50" />
+
+    <menuitem id="menu_return_requests"
+        name="Return Requests"
+        parent="menu_after_sales_returns"
+        action="action_return_requests"
+        sequence="1" />
+
+
+</odoo>
