@@ -83,6 +83,7 @@
                                     <field name="product_id" />
                                     <field name="quantity" />
                                     <field name="reason" />
+                                    <field name="stock_action" />
                                 </list>
                             </field>
                         </page>
