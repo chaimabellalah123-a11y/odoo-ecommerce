@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from odoo import api, fields, models, _
+
+from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare
 
@@ -413,6 +414,84 @@ class ReturnRequest(models.Model):
     # REFUND
     # ---------------------------------------------------------
 
+    def action_create_credit_note(self):
+
+         for record in self:
+
+            if record.state != 'received':
+                raise UserError(
+                    _('Receive the products before creating a credit note.')
+                )
+
+            if record.credit_note_id:
+                raise UserError(
+                    _('A credit note already exists for this return.')
+                )
+
+            invoices = record.sale_order_id.invoice_ids.filtered(
+                lambda move: move.move_type == 'out_invoice'
+                and move.state == 'posted'
+            )
+
+            if not invoices:
+                raise UserError(
+                    _('No posted invoice was found for this order.')
+                )
+
+            invoice_lines = invoices.invoice_line_ids.filtered(
+                lambda inv_line: inv_line.display_type == 'product'
+            )
+
+            lines_vals = []
+
+            for line in record.line_ids:
+
+                invoice_line = invoice_lines.filtered(
+                    lambda inv_line: inv_line.product_id == line.product_id
+                )[:1]
+
+                if not invoice_line:
+                    raise UserError(
+                        _('The product %s is not on any posted invoice.')
+                        % line.product_id.display_name
+                    )
+
+                lines_vals.append(Command.create({
+                    'product_id': line.product_id.id,
+                    'quantity': line.quantity,
+                    'price_unit': invoice_line.price_unit,
+                    'discount': invoice_line.discount,
+                    'tax_ids': [Command.set(invoice_line.tax_ids.ids)],
+                    'sale_line_ids': [
+                        Command.set(invoice_line.sale_line_ids.ids)
+                    ],
+                }))
+
+            original_invoice = invoices[:1]
+
+            credit_note = self.env['account.move'].create({
+                'move_type': 'out_refund',
+                'partner_id': record.partner_id.id,
+                'currency_id': original_invoice.currency_id.id,
+                'invoice_origin': record.name,
+                'ref': _('Return %s') % record.name,
+                'reversed_entry_id': original_invoice.id,
+                'invoice_line_ids': lines_vals,
+            })
+
+            record.credit_note_id = credit_note
+
+            record.message_post(
+                body=_(
+                    'Draft credit note %s created. Post it, then '
+                    'confirm the refund.'
+                ) % credit_note.display_name
+            )
+    
+    
+    
+    
+    
     def action_refund(self):
 
         for record in self:

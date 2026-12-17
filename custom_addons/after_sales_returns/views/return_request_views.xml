@@ -39,10 +39,15 @@
                         string="Receive Products"
                         invisible="state != 'accepted'" />
 
-                    <button name="action_refund"
+                    <button name="action_create_credit_note"
                         type="object"
                         string="Create Credit Note"
-                        invisible="state != 'received'" />
+                        invisible="state != 'received' or credit_note_id" />
+
+                    <button name="action_refund"
+                        type="object"
+                        string="Confirm Refund"
+                        invisible="state != 'received' or not credit_note_id" />
 
                     <button name="action_exchange"
                         type="object"
