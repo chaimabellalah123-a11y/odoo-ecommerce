@@ -35,3 +35,16 @@ class ReturnRequestLine(models.Model):
         ('restock', 'Put back in stock'),
         ('scrap', 'Scrap'),
     ], string='Stock Action', required=True, default='restock')
+
+    
+    request_state = fields.Selection(
+        related='request_id.state',
+        string='Request Status',
+        store=True,
+    )
+
+    partner_id = fields.Many2one(
+        related='request_id.partner_id',
+        string='Customer',
+        store=True,
+    )

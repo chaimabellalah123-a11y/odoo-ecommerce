@@ -119,7 +119,117 @@
     <record id="action_return_requests" model="ir.actions.act_window">
         <field name="name">Return Requests</field>
         <field name="res_model">return.request</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+
+    <!-- SEARCH VIEW -->
+    <record id="view_return_request_search" model="ir.ui.view">
+        <field name="name">return.request.search</field>
+        <field name="model">return.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Return Requests">
+                <field name="name" />
+                <field name="partner_id" />
+                <field name="sale_order_id" />
+                <filter name="filter_requested" string="To Review"
+                    domain="[('state', '=', 'requested')]" />
+                <filter name="filter_accepted" string="Accepted"
+                    domain="[('state', '=', 'accepted')]" />
+                <filter name="filter_received" string="Received"
+                    domain="[('state', '=', 'received')]" />
+                <group>
+                    <filter name="group_state" string="Status"
+                        context="{'group_by': 'state'}" />
+                    <filter name="group_customer" string="Customer"
+                        context="{'group_by': 'partner_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- KANBAN VIEW -->
+    <record id="view_return_request_kanban" model="ir.ui.view">
+        <field name="name">return.request.kanban</field>
+        <field name="model">return.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5" />
+                        <field name="partner_id" />
+                        <field name="sale_order_id" />
+                        <field name="request_date" />
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ANALYSIS (on returned product lines) -->
+    <record id="view_return_request_line_list" model="ir.ui.view">
+        <field name="name">return.request.line.list</field>
+        <field name="model">return.request.line</field>
+        <field name="arch" type="xml">
+            <list string="Returned Products">
+                <field name="request_id" />
+                <field name="partner_id" />
+                <field name="product_id" />
+                <field name="quantity" />
+                <field name="reason" />
+                <field name="stock_action" />
+                <field name="request_state" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_return_request_line_search" model="ir.ui.view">
+        <field name="name">return.request.line.search</field>
+        <field name="model">return.request.line</field>
+        <field name="arch" type="xml">
+            <search string="Search Returned Products">
+                <field name="product_id" />
+                <field name="partner_id" />
+                <filter name="filter_active" string="Excluding Refused"
+                    domain="[('request_state', '!=', 'refused')]" />
+                <group>
+                    <filter name="group_reason" string="Reason"
+                        context="{'group_by': 'reason'}" />
+                    <filter name="group_product" string="Product"
+                        context="{'group_by': 'product_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_return_request_line_graph" model="ir.ui.view">
+        <field name="name">return.request.line.graph</field>
+        <field name="model">return.request.line</field>
+        <field name="arch" type="xml">
+            <graph string="Returns by Reason" type="bar">
+                <field name="reason" />
+                <field name="quantity" type="measure" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_return_request_line_pivot" model="ir.ui.view">
+        <field name="name">return.request.line.pivot</field>
+        <field name="model">return.request.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Returns Analysis">
+                <field name="product_id" type="row" />
+                <field name="reason" type="col" />
+                <field name="quantity" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_return_analysis" model="ir.actions.act_window">
+        <field name="name">Returns Analysis</field>
+        <field name="res_model">return.request.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
     </record>
 
     <!-- MENU -->
@@ -133,6 +243,12 @@
         parent="menu_after_sales_returns"
         action="action_return_requests"
         sequence="1" />
+
+    <menuitem id="menu_return_analysis"
+        name="Analysis"
+        parent="menu_after_sales_returns"
+        action="action_return_analysis"
+        sequence="10" />
 
 
 </odoo>
