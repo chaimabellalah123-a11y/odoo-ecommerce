@@ -136,7 +136,27 @@ class ReturnRequest(models.Model):
                     ) or 'New'
                 )
 
-        return super().create(vals_list)
+                records = super().create(vals_list)
+                records._send_state_email()
+                return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'state' in vals:
+            self._send_state_email()
+        return result
+
+    def _send_state_email(self):
+        """Email the customer when a request is created or changes state."""
+        template = self.env.ref(
+            'after_sales_returns.mail_template_return_state',
+            raise_if_not_found=False,
+        )
+        if not template:
+            return
+        for record in self:
+            if record.partner_id.email:
+                template.send_mail(record.id, force_send=True)
 
     # ---------------------------------------------------------
     # VALIDATION METHODS

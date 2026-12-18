@@ -29,6 +29,7 @@
     'data': [
         'security/ir.model.access.csv',
         'data/return_sequence.xml',
+        'data/mail_template.xml',
         'views/return_request_views.xml',
     ],
 
