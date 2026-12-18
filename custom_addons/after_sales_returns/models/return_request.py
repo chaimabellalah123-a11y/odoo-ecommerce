@@ -89,6 +89,13 @@ class ReturnRequest(models.Model):
         copy=False
     )
 
+    exchange_order_id = fields.Many2one(
+        'sale.order',
+        string='Replacement Order',
+        readonly=True,
+        copy=False
+    )
+
     notes = fields.Text(string='Internal Notes')
 
     # ---------------------------------------------------------
@@ -522,19 +529,49 @@ class ReturnRequest(models.Model):
 
     def action_exchange(self):
 
-        for record in self:
+         for record in self:
 
             if record.state != 'received':
                 raise UserError(
                     _('Receive the products before exchanging them.')
                 )
 
-            raise UserError(
-                _(
-                    'The exchange operation is not implemented yet. '
-                    'A replacement order must be created first.'
+            if record.credit_note_id:
+                raise UserError(
+                    _('A credit note already exists for this return, '
+                      'so it cannot be exchanged.')
                 )
+
+            if record.exchange_order_id:
+                raise UserError(
+                    _('A replacement order already exists for this return.')
+                )
+
+            order_lines = [
+                Command.create({
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.quantity,
+                    'price_unit': 0.0,
+                })
+                for line in record.line_ids
+            ]
+
+            replacement = self.env['sale.order'].create({
+                'partner_id': record.partner_id.id,
+                'origin': record.name,
+                'order_line': order_lines,
+            })
+
+            record.exchange_order_id = replacement
+
+            record.message_post(
+                body=_(
+                    'Replacement quotation %s created (price set to 0, '
+                    'adjust it if needed).'
+                ) % replacement.display_name
             )
+
+            record.state = 'exchanged'
 
     # ---------------------------------------------------------
     # CLOSE
