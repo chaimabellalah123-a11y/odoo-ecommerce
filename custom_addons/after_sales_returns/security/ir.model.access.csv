@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_return_request_user,return.request user,model_return_request,base.group_user,1,1,1,0
 access_return_request_line_user,return.request.line user,model_return_request_line,base.group_user,1,1,1,0
+access_return_request_manager,return.request manager,model_return_request,sales_team.group_sale_manager,1,1,1,1
+access_return_request_line_manager,return.request.line manager,model_return_request_line,sales_team.group_sale_manager,1,1,1,1
+access_return_request_portal,return.request portal,model_return_request,base.group_portal,1,0,0,0
+access_return_request_line_portal,return.request.line portal,model_return_request_line,base.group_portal,1,0,0,0
