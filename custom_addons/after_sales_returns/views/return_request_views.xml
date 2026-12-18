@@ -52,14 +52,15 @@
                     <button name="action_exchange"
                         type="object"
                         string="Exchange"
-                        invisible="state != 'received'" />
+                        invisible="state != 'received' or credit_note_id" />
 
                     <button name="action_close"
                         type="object"
                         string="Close"
                         invisible="state not in ('refunded', 'exchanged', 'refused')" />
 
-                    <field name="state" widget="statusbar" />
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="requested,accepted,received,refunded,exchanged,closed" />
                 </header>
 
                 <sheet>
@@ -97,6 +98,7 @@
                             <group>
                                 <field name="return_picking_id" />
                                 <field name="credit_note_id" />
+                                <field name="exchange_order_id" />
                             </group>
                         </page>
 
