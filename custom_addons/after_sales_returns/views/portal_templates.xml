@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- "Request a return" button on the customer's order page -->
+    <template id="portal_order_return_button"
+        inherit_id="sale.sale_order_portal_template"
+        name="Return button on portal order">
+        <xpath expr="//div[@id='sale_order_sidebar_button']" position="inside">
+            <a
+                t-if="sale_order.picking_ids.filtered(lambda p: p.state == 'done' and p.picking_type_code == 'outgoing')"
+                t-att-href="'/my/returns/new/%s' % sale_order.id"
+                class="btn btn-light"
+                role="button">
+                <i class="fa fa-undo me-1" />Request a return </a>
+        </xpath>
+    </template>
+
+    <!-- Card on the portal home page -->
+    <template id="portal_my_home_returns"
+        inherit_id="portal.portal_my_home"
+        name="Returns on portal home"
+        priority="30">
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/sale/static/src/img/bag.svg'" />
+                <t t-set="title">Your Returns</t>
+                <t t-set="url" t-value="'/my/returns'" />
+                <t t-set="text">Follow your return requests</t>
+                <t t-set="placeholder_count" t-value="'return_count'" />
+            </t>
+        </div>
+    </template>
+
+    <!-- New return request form -->
+    <template id="portal_return_new" name="New return request">
+        <t t-call="portal.portal_layout">
+            <div class="container mb-5">
+                <h3>Return request for order <t t-out="order.name" /></h3>
+
+                <div t-if="error" class="alert alert-danger" role="alert">
+                    <t t-out="error" />
+                </div>
+
+                <div t-if="not delivery" class="alert alert-warning" role="alert">
+                    No completed delivery was found for this order.
+                </div>
+
+                <t t-if="delivery">
+                    <div t-if="len(deliveries) &gt; 1" class="mb-3"> Deliveries: <t
+                            t-foreach="deliveries" t-as="picking">
+                            <a
+                                t-att-href="'/my/returns/new/%s?delivery_id=%s' % (order.id, picking.id)"
+                                t-att-class="'btn btn-sm ' + ('btn-primary' if picking == delivery else 'btn-light')">
+                                <t t-out="picking.name" />
+                            </a>
+                        </t>
+                    </div>
+
+                    <p>Delivery: <strong t-out="delivery.name" /></p>
+
+                    <div t-if="not returnable_lines" class="alert alert-info" role="alert">
+                        Nothing left to return for this delivery.
+                    </div>
+
+                    <form t-if="returnable_lines" action="/my/returns/submit" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                        <input type="hidden" name="order_id" t-att-value="order.id" />
+                        <input type="hidden" name="delivery_id" t-att-value="delivery.id" />
+
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Returnable</th>
+                                        <th>Quantity to return</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="returnable_lines" t-as="item">
+                                        <td>
+                                            <t t-out="item['product'].display_name" />
+                                        </td>
+                                        <td>
+                                            <t t-out="item['returnable']" />
+                                        </td>
+                                        <td>
+                                            <input type="number" min="0" step="any"
+                                                class="form-control"
+                                                t-att-name="'qty_%s' % item['product'].id"
+                                                t-att-max="item['returnable']"
+                                                value="0" />
+                                        </td>
+                                        <td>
+                                            <select class="form-select"
+                                                t-att-name="'reason_%s' % item['product'].id">
+                                                <option t-foreach="reasons" t-as="reason"
+                                                    t-att-value="reason[0]">
+                                                    <t t-out="reason[1]" />
+                                                </option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Submit return request</button>
+                        <a t-att-href="order.get_portal_url()" class="btn btn-light">Cancel</a>
+                    </form>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- My returns list -->
+    <template id="portal_my_returns" name="My return requests">
+        <t t-call="portal.portal_layout">
+            <div class="container mb-5">
+                <h3>Your Returns</h3>
+                <div t-if="not returns" class="alert alert-warning" role="alert">
+                    You have no return requests.
+                </div>
+                <div t-if="returns" class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="returns" t-as="ret">
+                                <td>
+                                    <a t-att-href="'/my/returns/%s' % ret.id">
+                                        <t t-out="ret.name" />
+                                    </a>
+                                </td>
+                                <td>
+                                    <t t-out="ret.sale_order_id.name" />
+                                </td>
+                                <td>
+                                    <span t-field="ret.request_date" />
+                                </td>
+                                <td>
+                                    <span t-field="ret.state" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Return detail -->
+    <template id="portal_return_detail" name="Return request detail">
+        <t t-call="portal.portal_layout">
+            <div class="container mb-5">
+                <h3>Return <t t-out="return_request.name" /></h3>
+                <p> Order: <strong t-out="return_request.sale_order_id.name" /><br /> Date: <span
+                        t-field="return_request.request_date" /><br /> Status: <strong
+                        t-field="return_request.state" />
+                </p>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="return_request.line_ids" t-as="line">
+                                <td>
+                                    <t t-out="line.product_id.display_name" />
+                                </td>
+                                <td>
+                                    <t t-out="line.quantity" />
+                                </td>
+                                <td>
+                                    <span t-field="line.reason" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <a href="/my/returns" class="btn btn-light">Back to my returns</a>
+            </div>
+        </t>
+    </template>
+
+</odoo>

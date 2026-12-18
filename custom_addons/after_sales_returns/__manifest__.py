@@ -28,9 +28,11 @@
 
     'data': [
         'security/ir.model.access.csv',
+        'security/return_security.xml',
         'data/return_sequence.xml',
         'data/mail_template.xml',
         'views/return_request_views.xml',
+        'views/portal_templates.xml',
     ],
 
     'installable': True,
