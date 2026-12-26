@@ -1,30 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
-<!--
-          <record id="object0" model="loyalty_reviews.loyalty_reviews">
-            <field name="name">Object 0</field>
-            <field name="value">0</field>
-          </record>
+    <data noupdate="1">
 
-          <record id="object1" model="loyalty_reviews.loyalty_reviews">
-            <field name="name">Object 1</field>
-            <field name="value">10</field>
-          </record>
+        <!-- Client Bronze -->
+        <record id="demo_partner_bronze" model="res.partner">
+            <field name="name">Client Démo Bronze</field>
+            <field name="email">bronze.demo@example.com</field>
+            <field name="loyalty_total_amount">120</field>
+        </record>
+        <record id="demo_history_bronze_1" model="loyalty_reviews.history">
+            <field name="partner_id" ref="demo_partner_bronze"/>
+            <field name="points">12</field>
+            <field name="reason">Commande démo</field>
+        </record>
 
-          <record id="object2" model="loyalty_reviews.loyalty_reviews">
-            <field name="name">Object 2</field>
-            <field name="value">20</field>
-          </record>
+        <!-- Client Argent -->
+        <record id="demo_partner_silver" model="res.partner">
+            <field name="name">Client Démo Argent</field>
+            <field name="email">argent.demo@example.com</field>
+            <field name="loyalty_total_amount">800</field>
+        </record>
+        <record id="demo_history_silver_1" model="loyalty_reviews.history">
+            <field name="partner_id" ref="demo_partner_silver"/>
+            <field name="points">50</field>
+            <field name="reason">Commande démo 1</field>
+        </record>
+        <record id="demo_history_silver_2" model="loyalty_reviews.history">
+            <field name="partner_id" ref="demo_partner_silver"/>
+            <field name="points">30</field>
+            <field name="reason">Commande démo 2</field>
+        </record>
 
-          <record id="object3" model="loyalty_reviews.loyalty_reviews">
-            <field name="name">Object 3</field>
-            <field name="value">30</field>
-          </record>
+        <!-- Client Or -->
+        <record id="demo_partner_gold" model="res.partner">
+            <field name="name">Client Démo Or</field>
+            <field name="email">or.demo@example.com</field>
+            <field name="loyalty_total_amount">2000</field>
+        </record>
+        <record id="demo_history_gold_1" model="loyalty_reviews.history">
+            <field name="partner_id" ref="demo_partner_gold"/>
+            <field name="points">120</field>
+            <field name="reason">Commande démo 1</field>
+        </record>
+        <record id="demo_history_gold_2" model="loyalty_reviews.history">
+            <field name="partner_id" ref="demo_partner_gold"/>
+            <field name="points">80</field>
+            <field name="reason">Commande démo 2</field>
+        </record>
 
-          <record id="object4" model="loyalty_reviews.loyalty_reviews">
-            <field name="name">Object 4</field>
-            <field name="value">40</field>
-          </record>
--->
     </data>
 </odoo>
