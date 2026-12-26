@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+    <!-- Page « Mes points » -->
     <template id="portal_my_points" name="Mes points de fidélité">
         <t t-call="portal.portal_layout">
             <t t-set="additional_title">Mes points</t>
@@ -42,7 +44,7 @@
                             Prochain niveau : <strong t-out="next_level.name"/>
                             (à partir de <span t-out="'%.0f' % next_level.threshold"/>)
                         </p>
-                       <div class="progress">
+                        <div class="progress">
                             <div class="progress-bar" role="progressbar"
                                  t-att-style="'width: ' + str(progress) + '%'"
                                  t-out="str(progress) + '%'"/>
@@ -80,4 +82,19 @@
             </div>
         </t>
     </template>
+
+    <!-- Carte « Mes points » sur la page d'accueil de l'espace client -->
+    <template id="portal_my_home_loyalty" name="Carte Mes points"
+              inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">Mes points</t>
+                <t t-set="text">Points et niveau de fidélité</t>
+                <t t-set="url" t-value="'/my/points'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
 </odoo>
