@@ -1,62 +1,46 @@
-# -*- coding: utf-8 -*-
-from dateutil.relativedelta import relativedelta
-
 from odoo import api, fields, models
 
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    loyalty_history_ids = fields.One2many(
-        'loyalty_reviews.history', 'partner_id',
-        string='Historique des points',
+    lr_history_ids = fields.One2many(
+        'loyalty.points.history', 'partner_id', string='Historique des points',
     )
-    loyalty_points = fields.Integer(
-        string='Points de fidélité',
-        compute='_compute_loyalty_points', store=True,
+    lr_points = fields.Integer(
+        string='Points de fidélité', compute='_compute_lr_totals', store=True,
     )
-    loyalty_total_amount = fields.Float(
-        string='Montant cumulé des commandes',
-        default=0.0,
-        help="Montant cumulé des commandes payées, mis à jour à chaque crédit de points.",
+    lr_total_spent = fields.Float(
+        string='Montant cumulé des commandes', compute='_compute_lr_totals', store=True,
     )
-    loyalty_level_id = fields.Many2one(
-        'loyalty_reviews.level', string='Niveau de fidélité',
-        compute='_compute_loyalty_level', store=True,
+    lr_level_id = fields.Many2one(
+        'loyalty.customer.level', string='Niveau de fidélité',
+        compute='_compute_lr_level', store=True, ondelete='set null',
     )
 
-    @api.depends('loyalty_history_ids.points')
-    def _compute_loyalty_points(self):
+    @api.depends('lr_history_ids.points', 'lr_history_ids.order_amount')
+    def _compute_lr_totals(self):
         for partner in self:
-            partner.loyalty_points = sum(partner.loyalty_history_ids.mapped('points'))
+            partner.lr_points = sum(partner.lr_history_ids.mapped('points'))
+            partner.lr_total_spent = sum(partner.lr_history_ids.mapped('order_amount'))
 
-    @api.depends('loyalty_total_amount')
-    def _compute_loyalty_level(self):
-        levels = self.env['loyalty_reviews.level'].search([], order='threshold desc')
+    @api.depends('lr_total_spent')
+    def _compute_lr_level(self):
+        # niveaux triés du plus haut seuil au plus bas : le premier atteint est le bon
+        # (tri en Python pour tenir compte d'un seuil modifié mais pas encore écrit en base)
+        levels = self.env['loyalty.customer.level'].sudo().search([]).sorted(
+            lambda level: (level.threshold, level.id), reverse=True,
+        )
         for partner in self:
-            partner.loyalty_level_id = next(
-                (lvl for lvl in levels if partner.loyalty_total_amount >= lvl.threshold),
+            partner.lr_level_id = next(
+                (level for level in levels if level.threshold <= partner.lr_total_spent),
                 False,
             )
 
     @api.model
-    def _cron_loyalty_maintenance(self):
-        """Expire les points de plus de 12 mois et recalcule les niveaux."""
-        History = self.env['loyalty_reviews.history']
-        limit_date = fields.Datetime.now() - relativedelta(months=12)
-        old_lines = History.search([
-            ('points', '>', 0),
-            ('expired', '=', False),
-            ('date', '<', limit_date),
-        ])
-        for line in old_lines:
-            History.create({
-                'partner_id': line.partner_id.id,
-                'order_id': line.order_id.id,
-                'points': -line.points,
-                'reason': 'Expiration des points (%s)' % (line.reason or ''),
-            })
-            line.expired = True
-        # Recalcul des niveaux de tous les clients
-        partners = self.search([])
-        self.env.add_to_compute(self._fields['loyalty_level_id'], partners)
+    def _cron_lr_refresh_levels(self):
+        """Recalcule le niveau de tous les clients (action planifiée et changement de seuils)."""
+        partners = self.with_context(active_test=False).search([])
+        self.env.add_to_compute(self._fields['lr_level_id'], partners)
+        self.env.flush_all()
+        return True

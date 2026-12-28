@@ -1,45 +1,51 @@
-# loyalty_reviews : partie fidélité
+# loyalty_reviews : partie fidélité (Tesnim)
 
-Module Odoo 19 du projet « Plateforme E-Commerce Intelligente » (groupe G1, ISG Sousse).
-Cette partie (Tesnim Azzem) gère le programme de fidélité. La partie avis et
-recommandations est développée par Irada dans le même module.
+Module personnalisé 1 du projet G1 (Odoo 19). Cette partie gère les **niveaux de fidélité**,
+les **points** et la page **« Mes points »**. La partie avis et recommandations (Irada) est
+ajoutée dans le même module.
 
 ## Fonctionnalités
 
-- **Niveaux** : Bronze (0), Argent (500), Or (1500), selon le montant cumulé des commandes.
-- **Points** : 1 point pour 10 unités de montant, crédité automatiquement à la
-  confirmation d'une commande.
-- **Historique** des mouvements de points (date, commande, points, motif).
-- **Expiration** : une action planifiée quotidienne retire les points de plus de
-  12 mois et recalcule les niveaux.
-- **Espace client** : page « Mes points » (`/my/points`) avec points, niveau,
-  progression et historique, et une carte sur la page `/my`.
-- **Champs de relance** (pour le workflow n8n de Baha) sur `sale.order` :
-  `relance_count` et `last_relance_date`.
+- **Niveaux** Bronze, Argent, Or (seuil sur le montant cumulé, remise, livraison offerte).
+  Valeurs par défaut : 0, 500 et 1500 (devise de la société). Modifiables dans
+  *Ventes > Fidélité > Niveaux de fidélité*.
+- **Points** crédités automatiquement à la **confirmation d'une commande** (commande payée sur
+  le site, ou confirmée dans le backend). Règle : 1 point par unité monétaire dépensée
+  (paramètre système `loyalty_reviews.points_per_currency_unit`). Une commande ne crédite
+  qu'une seule fois.
+- **Historique** des mouvements de points (date, commande, montant, points, motif).
+- **Fiche client** : onglet *Fidélité* (niveau, points, montant cumulé, historique).
+- **Menu** *Ventes > Fidélité* : clients et niveaux, historique des points, niveaux.
+- **Page « Mes points »** dans l'espace client (`/my/points`) : niveau, points, avantages,
+  progression vers le niveau suivant, historique. Un client ne voit que ses données.
+- **Action planifiée** quotidienne qui recalcule les niveaux.
+- **Champs de relance** sur la commande (`lr_reminder_count`, `lr_last_reminder_date`) pour le
+  workflow n8n des paniers abandonnés.
 
-## Modèles
+## Pour le workflow n8n (Baha)
 
-| Modèle                    | Rôle                                                         |
-| ------------------------- | ------------------------------------------------------------ |
-| `loyalty_reviews.level`   | Niveaux de fidélité (nom, seuil, avantage)                   |
-| `loyalty_reviews.history` | Historique des points                                        |
-| `res.partner` (hérité)    | `loyalty_points`, `loyalty_level_id`, `loyalty_total_amount` |
-| `sale.order` (hérité)     | Crédit des points, champs de relance                         |
+| Modèle | Champ | Usage |
+|---|---|---|
+| `res.partner` | `lr_level_id` | niveau de fidélité (many2one vers `loyalty.customer.level`) |
+| `res.partner` | `lr_points`, `lr_total_spent` | points et montant cumulé |
+| `sale.order` | `lr_reminder_count` | nombre de relances déjà envoyées |
+| `sale.order` | `lr_last_reminder_date` | date de la dernière relance |
 
 ## Installation
 
-1. Lancer l'environnement : `docker compose up -d`
-2. Installer : `docker compose exec odoo odoo -d <base> -i loyalty_reviews --stop-after-init`
-3. Mettre à jour : `docker compose exec odoo odoo -d <base> -u loyalty_reviews --stop-after-init`
-4. Redémarrer : `docker compose restart odoo`
+```
+docker compose exec odoo odoo -d <base> -i loyalty_reviews --stop-after-init --db_host=db --db_user=odoo --db_password=odoo
+docker compose restart odoo
+```
 
-## Utilisation
+Mise à jour : même commande avec `-u` à la place de `-i`.
 
-- Menu **Fidélité → Niveaux** (administrateur) pour gérer les niveaux.
-- Onglet **Fidélité** sur la fiche client.
-- Les points se créditent à la confirmation d'une commande.
-- Le client consulte ses points sur `/my/points`.
+## Tests
+
+```
+docker compose exec odoo odoo -d <base_de_test> -i loyalty_reviews --test-tags /loyalty_reviews --stop-after-init --db_host=db --db_user=odoo --db_password=odoo
+```
 
 ## Données de démonstration
 
-3 niveaux et 3 clients de démo (Client Démo Bronze, Argent, Or) avec leur historique.
+Trois clients (Bronze, Argent, Or) avec un historique de points, chargés avec les données de démo.

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Trois clients de démonstration, un par niveau (Bronze / Argent / Or) -->
+    <record id="demo_partner_bronze" model="res.partner">
+        <field name="name">Client Démo Bronze</field>
+        <field name="email">demo.bronze@example.com</field>
+    </record>
+    <record id="demo_partner_silver" model="res.partner">
+        <field name="name">Client Démo Argent</field>
+        <field name="email">demo.argent@example.com</field>
+    </record>
+    <record id="demo_partner_gold" model="res.partner">
+        <field name="name">Client Démo Or</field>
+        <field name="email">demo.or@example.com</field>
+    </record>
+
+    <!-- Bronze : 180 -->
+    <record id="demo_history_bronze_1" model="loyalty.points.history">
+        <field name="partner_id" ref="demo_partner_bronze"/>
+        <field name="points">180</field>
+        <field name="order_amount">180</field>
+        <field name="reason">Commande de démonstration</field>
+    </record>
+
+    <!-- Argent : 650 -->
+    <record id="demo_history_silver_1" model="loyalty.points.history">
+        <field name="partner_id" ref="demo_partner_silver"/>
+        <field name="points">400</field>
+        <field name="order_amount">400</field>
+        <field name="reason">Commande de démonstration 1</field>
+    </record>
+    <record id="demo_history_silver_2" model="loyalty.points.history">
+        <field name="partner_id" ref="demo_partner_silver"/>
+        <field name="points">250</field>
+        <field name="order_amount">250</field>
+        <field name="reason">Commande de démonstration 2</field>
+    </record>
+
+    <!-- Or : 1850 -->
+    <record id="demo_history_gold_1" model="loyalty.points.history">
+        <field name="partner_id" ref="demo_partner_gold"/>
+        <field name="points">900</field>
+        <field name="order_amount">900</field>
+        <field name="reason">Commande de démonstration 1</field>
+    </record>
+    <record id="demo_history_gold_2" model="loyalty.points.history">
+        <field name="partner_id" ref="demo_partner_gold"/>
+        <field name="points">600</field>
+        <field name="order_amount">600</field>
+        <field name="reason">Commande de démonstration 2</field>
+    </record>
+    <record id="demo_history_gold_3" model="loyalty.points.history">
+        <field name="partner_id" ref="demo_partner_gold"/>
+        <field name="points">350</field>
+        <field name="order_amount">350</field>
+        <field name="reason">Commande de démonstration 3</field>
+    </record>
+</odoo>
