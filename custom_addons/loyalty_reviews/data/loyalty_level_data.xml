@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Seuils exprimés dans la devise de la société. À ajuster dans Ventes > Fidélité > Niveaux. -->
+    <record id="loyalty_level_bronze" model="loyalty.customer.level">
+        <field name="name">Bronze</field>
+        <field name="threshold">0</field>
+        <field name="discount_percent">0</field>
+        <field name="free_shipping" eval="False"/>
+    </record>
+    <record id="loyalty_level_silver" model="loyalty.customer.level">
+        <field name="name">Argent</field>
+        <field name="threshold">500</field>
+        <field name="discount_percent">5</field>
+        <field name="free_shipping" eval="False"/>
+    </record>
+    <record id="loyalty_level_gold" model="loyalty.customer.level">
+        <field name="name">Or</field>
+        <field name="threshold">1500</field>
+        <field name="discount_percent">10</field>
+        <field name="free_shipping" eval="True"/>
+    </record>
+</odoo>

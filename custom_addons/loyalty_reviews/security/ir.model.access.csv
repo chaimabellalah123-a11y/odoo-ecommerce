@@ -1,1 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_loyalty_customer_level_manager,loyalty.customer.level manager,model_loyalty_customer_level,sales_team.group_sale_manager,1,1,1,1
+access_loyalty_customer_level_user,loyalty.customer.level user,model_loyalty_customer_level,base.group_user,1,0,0,0
+access_loyalty_customer_level_portal,loyalty.customer.level portal,model_loyalty_customer_level,base.group_portal,1,0,0,0
+access_loyalty_points_history_manager,loyalty.points.history manager,model_loyalty_points_history,sales_team.group_sale_manager,1,1,1,1
+access_loyalty_points_history_user,loyalty.points.history user,model_loyalty_points_history,base.group_user,1,0,0,0
+access_loyalty_points_history_portal,loyalty.points.history portal,model_loyalty_points_history,base.group_portal,1,0,0,0

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="loyalty_customer_level_view_list" model="ir.ui.view">
+        <field name="name">loyalty.customer.level.list</field>
+        <field name="model">loyalty.customer.level</field>
+        <field name="arch" type="xml">
+            <list string="Niveaux de fidélité">
+                <field name="name"/>
+                <field name="threshold"/>
+                <field name="discount_percent"/>
+                <field name="free_shipping"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="loyalty_customer_level_view_form" model="ir.ui.view">
+        <field name="name">loyalty.customer.level.form</field>
+        <field name="model">loyalty.customer.level</field>
+        <field name="arch" type="xml">
+            <form string="Niveau de fidélité">
+                <sheet>
+                    <group>
+                        <group string="Niveau">
+                            <field name="name"/>
+                            <field name="threshold"/>
+                        </group>
+                        <group string="Avantages">
+                            <field name="discount_percent"/>
+                            <field name="free_shipping"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="loyalty_customer_level_action" model="ir.actions.act_window">
+        <field name="name">Niveaux de fidélité</field>
+        <field name="res_model">loyalty.customer.level</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Carte « Mes points » dans l'espace client (/my) -->
+    <template id="portal_my_home_points" name="Mes points" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Mes points</t>
+                <t t-set="text">Points et niveau de fidélité</t>
+                <t t-set="url" t-value="'/my/points'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+    </template>
+
+    <!-- Fil d'Ariane -->
+    <template id="portal_breadcrumbs_points" name="Fil d'Ariane : Mes points" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'loyalty'" class="breadcrumb-item active">Mes points</li>
+        </xpath>
+    </template>
+
+    <!-- Page « Mes points » -->
+    <template id="portal_my_points" name="Mes points de fidélité">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'loyalty'"/>
+
+            <h3 class="mb-3">Mes points de fidélité</h3>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="text-muted">Mon niveau</div>
+                            <div class="fs-2 fw-bold" t-out="level.name if level else 'Aucun niveau'"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="text-muted">Mes points</div>
+                            <div class="fs-2 fw-bold" t-out="points"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="text-muted">Montant cumulé</div>
+                            <div class="fs-2 fw-bold" t-out="spent" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="level" class="mb-4">
+                <h5>Avantages de mon niveau</h5>
+                <ul class="mb-0">
+                    <li t-if="level.discount_percent"><span t-out="level.discount_percent" t-options="{'widget': 'float', 'precision': 0}"/> % de remise</li>
+                    <li t-if="level.free_shipping">Livraison offerte</li>
+                    <li t-if="not level.discount_percent and not level.free_shipping">Pas d'avantage pour ce niveau : passez au niveau suivant pour en profiter.</li>
+                </ul>
+            </div>
+
+            <div class="mb-4">
+                <t t-if="next_level">
+                    <p class="mb-2">
+                        Encore <strong t-out="remaining" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                        d'achats pour atteindre le niveau <strong t-out="next_level.name"/>.
+                    </p>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" t-attf-style="width: #{progress}%;"
+                             t-att-aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100"/>
+                    </div>
+                </t>
+                <p t-else="" class="mb-0">Vous avez atteint le niveau le plus élevé. Félicitations !</p>
+            </div>
+
+            <h5>Historique de mes points</h5>
+            <div t-if="not history" class="alert alert-info" role="alert">
+                Aucun mouvement de points pour le moment. Vos points apparaîtront après votre première commande.
+            </div>
+            <t t-if="history" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>Date</th>
+                        <th>Commande</th>
+                        <th>Motif</th>
+                        <th class="text-end">Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="history" t-as="line">
+                        <td><span t-field="line.date" t-options="{'widget': 'date'}"/></td>
+                        <td><t t-out="line.order_id.name or '-'"/></td>
+                        <td><t t-out="line.reason"/></td>
+                        <td class="text-end"><t t-out="'%+d' % line.points"/></td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+</odoo>

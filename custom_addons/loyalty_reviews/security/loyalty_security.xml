@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Un client du portail ne voit que son propre historique de points -->
+    <record id="loyalty_points_history_rule_portal" model="ir.rule">
+        <field name="name">Historique des points : un client ne voit que le sien</field>
+        <field name="model_id" ref="model_loyalty_points_history"/>
+        <field name="domain_force">[('partner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

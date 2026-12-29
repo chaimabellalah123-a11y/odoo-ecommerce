@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Suivi des relances de panier abandonné (lecture par le workflow n8n) -->
+    <record id="sale_order_view_form_loyalty_reminders" model="ir.ui.view">
+        <field name="name">sale.order.form.loyalty.reminders</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Relances" name="lr_reminders">
+                    <group>
+                        <field name="lr_reminder_count"/>
+                        <field name="lr_last_reminder_date"/>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu « Fidélité » dans l'application Ventes -->
+    <menuitem id="menu_loyalty_root"
+              name="Fidélité"
+              parent="sale.sale_menu_root"
+              sequence="45"
+              groups="sales_team.group_sale_salesman"/>
+
+    <menuitem id="menu_loyalty_partners"
+              name="Clients et niveaux"
+              parent="menu_loyalty_root"
+              action="res_partner_loyalty_action"
+              sequence="10"/>
+
+    <menuitem id="menu_loyalty_history"
+              name="Historique des points"
+              parent="menu_loyalty_root"
+              action="loyalty_points_history_action"
+              sequence="20"/>
+
+    <menuitem id="menu_loyalty_levels"
+              name="Niveaux de fidélité"
+              parent="menu_loyalty_root"
+              action="loyalty_customer_level_action"
+              sequence="30"
+              groups="sales_team.group_sale_manager"/>
+</odoo>
