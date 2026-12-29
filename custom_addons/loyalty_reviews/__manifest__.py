@@ -18,6 +18,7 @@ Module personnalisé 1 : loyalty_reviews (partie fidélité)
     'depends': ['website_sale', 'sale_management', 'stock'],
     'data': [
         'security/loyalty_security.xml',
+        'security/review_access.xml',
         'security/ir.model.access.csv',
         'data/loyalty_level_data.xml',
         'data/ir_cron_data.xml',
@@ -27,6 +28,10 @@ Module personnalisé 1 : loyalty_reviews (partie fidélité)
         'views/sale_order_views.xml',
         'views/loyalty_menus.xml',
         'views/portal_templates.xml',
+        'views/views.xml',
+        'views/templates.xml',
+        'views/review_views.xml',
+        'views/website_review_templates.xml',
     ],
     'demo': [
         'demo/loyalty_demo.xml',
